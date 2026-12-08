@@ -1,0 +1,15 @@
+[package]
+name = "caffeine-heart-rate-pd-model"
+version = "0.1.0"
+edition = "2021"
+description = "Rust port of the caffeine heart-rate pharmacodynamic analysis (Tmax, Emax, AUC, LOESS, plots)"
+
+[[bin]]
+name = "caffeine-pd"
+path = "src/main.rs"
+
+[dependencies]
+plotters = "0.3"
+
+[profile.release]
+opt-level = 3
