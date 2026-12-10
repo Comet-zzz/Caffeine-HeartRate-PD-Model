@@ -2,6 +2,8 @@ use std::fs;
 
 pub const N_POINTS: usize = 12;
 
+const DEMO_CSV: &str = include_str!("../validation/demo.csv");
+
 #[derive(Debug, Clone)]
 pub struct Dataset {
     pub time: Vec<f64>,
@@ -28,13 +30,8 @@ impl Dataset {
     }
 
     pub fn demo() -> Self {
-        let control = vec![
-            72.0, 71.0, 73.0, 72.0, 78.0, 74.0, 75.0, 73.0, 72.0, 74.0, 73.0, 71.0,
-        ];
-        let caffeine = vec![
-            72.0, 76.0, 80.0, 84.0, 86.0, 87.0, 85.0, 83.0, 80.0, 78.0, 76.0, 74.0,
-        ];
-        Self::new(control, caffeine).expect("内置模拟数据应当合法")
+        // Single source of truth: the same file the R oracle reads.
+        Self::from_csv_str(DEMO_CSV).expect("内置模拟数据应当合法")
     }
 
     pub fn delta(&self) -> Vec<f64> {
@@ -46,7 +43,8 @@ impl Dataset {
     }
 
     pub fn from_csv_file(path: &str) -> Result<Self, String> {
-        let content = fs::read_to_string(path).map_err(|e| format!("无法读取文件 {}：{}", path, e))?;
+        let content =
+            fs::read_to_string(path).map_err(|e| format!("无法读取文件 {}：{}", path, e))?;
         Self::from_csv_str(&content)
     }
 
@@ -88,6 +86,9 @@ impl Dataset {
 
 fn parse_numbers(s: &str) -> Result<Vec<f64>, String> {
     s.split_whitespace()
-        .map(|t| t.parse::<f64>().map_err(|_| format!("无法解析数字：{:?}", t)))
+        .map(|t| {
+            t.parse::<f64>()
+                .map_err(|_| format!("无法解析数字：{:?}", t))
+        })
         .collect()
 }

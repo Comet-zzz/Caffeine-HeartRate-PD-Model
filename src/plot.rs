@@ -60,7 +60,10 @@ pub fn plot_raw(dataset: &Dataset, delta: &[f64], path: &str) -> Result<(), Box<
 
     {
         let mut chart = ChartBuilder::on(&root)
-            .caption("Caffeine Effect on Heart Rate", ("sans-serif", 40).into_font())
+            .caption(
+                "Caffeine Effect on Heart Rate",
+                ("sans-serif", 40).into_font(),
+            )
             .margin(20)
             .x_label_area_size(60)
             .y_label_area_size(90)
@@ -70,7 +73,7 @@ pub fn plot_raw(dataset: &Dataset, delta: &[f64], path: &str) -> Result<(), Box<
             .configure_mesh()
             .x_desc("Time (minutes)")
             .y_desc("Heart Rate (bpm)")
-            .light_line_style(&GRID)
+            .light_line_style(GRID)
             .draw()?;
 
         chart.draw_series(LineSeries::new(
@@ -108,7 +111,11 @@ pub fn plot_raw(dataset: &Dataset, delta: &[f64], path: &str) -> Result<(), Box<
     }
 
     root.draw(&Text::new("Control", (1460, 45), legend_style(&BLUE)))?;
-    root.draw(&Text::new("Caffeine", (1460, 80), legend_style(&DARK_GREEN)))?;
+    root.draw(&Text::new(
+        "Caffeine",
+        (1460, 80),
+        legend_style(&DARK_GREEN),
+    ))?;
     root.draw(&Text::new(
         "Delta (Net Effect)",
         (1460, 115),
@@ -140,11 +147,7 @@ pub fn plot_smoothed(
     ymax += pad;
 
     let raw_pts: Vec<(f64, f64)> = time.iter().cloned().zip(delta.iter().cloned()).collect();
-    let smooth_pts: Vec<(f64, f64)> = time
-        .iter()
-        .cloned()
-        .zip(smoothed.iter().cloned())
-        .collect();
+    let smooth_pts: Vec<(f64, f64)> = time.iter().cloned().zip(smoothed.iter().cloned()).collect();
 
     {
         let mut chart = ChartBuilder::on(&root)
@@ -161,7 +164,7 @@ pub fn plot_smoothed(
             .configure_mesh()
             .x_desc("Time (minutes)")
             .y_desc("Delta HR (bpm)")
-            .light_line_style(&GRID)
+            .light_line_style(GRID)
             .draw()?;
 
         chart.draw_series(PointSeries::of_element(

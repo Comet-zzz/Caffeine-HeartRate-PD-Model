@@ -1,12 +1,8 @@
 use std::io::{self, Write};
 use std::process::exit;
 
-mod data;
-mod loess;
-mod metrics;
-mod plot;
-
-use data::Dataset;
+use caffeine_heart_rate_pd_model::data::Dataset;
+use caffeine_heart_rate_pd_model::{loess, metrics, plot};
 
 fn prompt(msg: &str) -> String {
     print!("{}", msg);
@@ -111,7 +107,9 @@ fn load_from_args(args: &[String]) -> Option<Dataset> {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let dataset = match load_from_args(&args) {
+    let from_args = load_from_args(&args);
+    let interactive = from_args.is_none();
+    let dataset = match from_args {
         Some(d) => d,
         None => load_interactive(),
     };
@@ -143,9 +141,12 @@ fn main() {
     if let Err(e) = plot::plot_raw(&dataset, &delta, "caffeine_curves_raw.png") {
         eprintln!("保存原始曲线图失败：{}", e);
     }
-    if let Err(e) =
-        plot::plot_smoothed(&dataset.time, &delta, &smoothed, "caffeine_curves_smoothed.png")
-    {
+    if let Err(e) = plot::plot_smoothed(
+        &dataset.time,
+        &delta,
+        &smoothed,
+        "caffeine_curves_smoothed.png",
+    ) {
         eprintln!("保存平滑曲线图失败：{}", e);
     }
 
@@ -156,4 +157,11 @@ fn main() {
 
     println!("\n图片已保存至工作目录。");
     println!("分析完成");
+
+    if interactive {
+        print!("\n按回车键退出...");
+        io::stdout().flush().ok();
+        let mut wait = String::new();
+        let _ = io::stdin().read_line(&mut wait);
+    }
 }
